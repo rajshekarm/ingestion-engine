@@ -1,0 +1,35 @@
+package ems.ingestion;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.apache.kafka.clients.producer.KafkaProducer;
+
+import java.util.concurrent.CompletionStage;
+
+public class KafkaOrderEventPublisher
+        implements OrderEventPublisher {
+
+    private final KafkaProducer<String, String> producer;
+    private final ObjectMapper objectMapper;
+
+    public KafkaOrderEventPublisher(
+            KafkaProducer<String, String> producer,
+            ObjectMapper objectMapper) {
+
+        this.producer = producer;
+        this.objectMapper = objectMapper;
+    }
+
+    @Override
+    public CompletionStage<Void> publish(OrderEvent event) {
+
+        // TODO 1: Generate partition key
+
+        // TODO 2: Serialize OrderEvent into JSON
+
+        // TODO 3: Create ProducerRecord
+
+        // TODO 4: Send asynchronously
+
+        // TODO 5: Handle Kafka acknowledgment
+    }
+}
