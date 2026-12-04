@@ -26,8 +26,7 @@ public class KafkaOrderEventPublisher
     @Override
     public CompletionStage<Void> publish(OrderEvent event) {
 
-        // TODO 1: Generate partition key
-
+        String key = event.clientId() + ":" + event.orderId();
         // TODO 2: Serialize OrderEvent into JSON
 
         // TODO 3: Create ProducerRecord
