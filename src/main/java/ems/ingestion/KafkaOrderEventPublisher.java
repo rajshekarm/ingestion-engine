@@ -41,12 +41,14 @@ public class KafkaOrderEventPublisher
         // Kafka's default partitioning mechanism determines the partition using the key
 
 
-        // Send asynchronously
         CompletableFuture<Void> future = new CompletableFuture<>();
+
+        // Send asynchronously
         producer.send(record, ((metadata, exception) ->
         {
             if(exception!=null)
             {
+                // complete the future exceptionally
                 future.completeExceptionally(exception);
             }else{
                 future.complete(null);

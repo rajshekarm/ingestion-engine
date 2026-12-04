@@ -1,5 +1,6 @@
 package ems.ingestion;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.clients.producer.ProducerConfig;
@@ -11,10 +12,20 @@ import java.util.Properties;
 
 public class Engine {
 
-    public static void main(String[] args) throws IOException {
+    public static void main(String[] args) throws InterruptedException {
 
         ConfigurationLoader loader = new ConfigurationLoader();
-        Properties config = loader.loadProperties();
+        Properties config;
+
+        try{
+             config = loader.loadProperties();
+        }
+        catch (Exception e){
+            System.out.println("Exception occured");
+            e.printStackTrace();
+
+            return;
+        }
 
         String topicName = config.getProperty("kafka.topic.orders.name");
 
@@ -31,8 +42,19 @@ public class Engine {
                 ProducerConfig.ACKS_CONFIG,
                 config.getProperty("kafka.producer.acks")
         );
+        producerProperties.put(
+                ProducerConfig.MAX_BLOCK_MS_CONFIG,
+                5000
+        );
 
-
+        int count = 0;
+        while(count<1)
+        {
+            System.out.println("Ingesting order number: " + (count));
+            Thread.sleep(2000);
+            count+=1;
+        }
+        System.out.println("hello");
         try (KafkaProducer<String, String> producer =
                      new KafkaProducer<>(producerProperties)) {
 
@@ -59,20 +81,18 @@ public class Engine {
                     OrderEvent.Side.BUY,
                     100,
                     new BigDecimal(100));
-
-            ingestionService.ingest(newOrder);
-            int count = 0;
-            while(count<100)
-            {
-                System.out.println("Ingesting order number: " + (count));
-                Thread.sleep(2000);
-                count+=1;
+            try{
+                ingestionService.ingest(newOrder);
             }
+             catch (JsonProcessingException e) {
+                throw new RuntimeException(e);
+            } {
+                System.out.println("caught the execption");
+            }
+
 
             System.out.println("Order Ingestion completed");
 
-        } catch (InterruptedException e) {
-            throw new RuntimeException(e);
         }
     }
 }
