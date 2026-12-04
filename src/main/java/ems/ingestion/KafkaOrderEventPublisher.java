@@ -1,5 +1,6 @@
 package ems.ingestion;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.kafka.clients.producer.KafkaProducer;
 
@@ -24,11 +25,13 @@ public class KafkaOrderEventPublisher
     }
 
     @Override
-    public CompletionStage<Void> publish(OrderEvent event) {
+    public CompletionStage<Void> publish(OrderEvent event) throws JsonProcessingException {
 
+        // Generate partition key
         String key = event.clientId() + ":" + event.orderId();
-        // TODO 2: Serialize OrderEvent into JSON
 
+        // Serialize OrderEvent into JSON
+        String Payload = objectMapper.writeValueAsString(event);
         // TODO 3: Create ProducerRecord
 
         // TODO 4: Send asynchronously
