@@ -3,6 +3,7 @@ package ems.ingestion;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.kafka.clients.producer.KafkaProducer;
+import org.apache.kafka.clients.producer.ProducerRecord;
 
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
@@ -31,14 +32,34 @@ public class KafkaOrderEventPublisher
         String key = event.clientId() + ":" + event.orderId();
 
         // Serialize OrderEvent into JSON
-        String Payload = objectMapper.writeValueAsString(event);
-        // TODO 3: Create ProducerRecord
+        String payload = objectMapper.writeValueAsString(event);
 
-        // TODO 4: Send asynchronously
+        // Create ProducerRecord
+        ProducerRecord<String, String> record =
+                new ProducerRecord<>(topicName, key, payload);
+        // NOTE : WE ARE NOT SPECIFYING ANY PARTITION NUMBER:
+        // Kafka's default partitioning mechanism determines the partition using the key
 
-        // TODO 5: Handle Kafka acknowledgment
 
-        // completedFuture(null) returns an already successfully completed future.
-        return CompletableFuture.completedFuture(null);
+        // Send asynchronously
+        CompletableFuture<Void> future = new CompletableFuture<>();
+        producer.send(record, ((metadata, exception) ->
+        {
+            if(exception!=null)
+            {
+                future.completeExceptionally(exception);
+            }else{
+                future.complete(null);
+            }
+        }));
+
+        return future;
+
+//
+//
+//        // TODO 5: Handle Kafka acknowledgment
+//
+//        // completedFuture(null) returns an already successfully completed future.
+//        return CompletableFuture.completedFuture(null);
     }
 }
