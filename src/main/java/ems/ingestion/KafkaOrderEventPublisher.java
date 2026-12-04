@@ -11,13 +11,16 @@ public class KafkaOrderEventPublisher
 
     private final KafkaProducer<String, String> producer;
     private final ObjectMapper objectMapper;
+    private String topicName;
 
     public KafkaOrderEventPublisher(
             KafkaProducer<String, String> producer,
-            ObjectMapper objectMapper) {
+            ObjectMapper objectMapper,
+            String topicName) {
 
         this.producer = producer;
         this.objectMapper = objectMapper;
+        this.topicName = topicName;
     }
 
     @Override

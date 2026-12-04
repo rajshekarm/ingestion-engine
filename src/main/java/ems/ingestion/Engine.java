@@ -2,25 +2,39 @@ package ems.ingestion;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.kafka.clients.producer.KafkaProducer;
+import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.common.serialization.StringSerializer;
 
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.Properties;
 
 public class Engine {
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws IOException {
 
-        Properties properties = new Properties();
+        ConfigurationLoader loader = new ConfigurationLoader();
+        Properties config = loader.loadProperties();
 
-        properties.put("bootstrap.servers", "localhost:9092");
-        properties.put("key.serializer",
+        String topicName = config.getProperty("kafka.topic.orders.name");
+
+
+        //Configuring and creating a Kafka Producer
+        Properties producerProperties = new Properties();
+
+        producerProperties.put("bootstrap.servers", "localhost:9092");
+        producerProperties.put("key.serializer",
                 StringSerializer.class.getName());
-        properties.put("value.serializer",
+        producerProperties.put("value.serializer",
                 StringSerializer.class.getName());
+        producerProperties.put(
+                ProducerConfig.ACKS_CONFIG,
+                config.getProperty("kafka.producer.acks")
+        );
+
 
         try (KafkaProducer<String, String> producer =
-                     new KafkaProducer<>(properties)) {
+                     new KafkaProducer<>(producerProperties)) {
 
             ObjectMapper objectMapper = new ObjectMapper();
 
@@ -29,7 +43,7 @@ public class Engine {
 
             OrderEventPublisher publisher =
                     new KafkaOrderEventPublisher(
-                            producer, objectMapper);
+                            producer, objectMapper, topicName);
 
             OrderIngestionService ingestionService =
                     new OrderIngestionService(
