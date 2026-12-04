@@ -3,6 +3,7 @@ package ems.ingestion;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.kafka.clients.producer.KafkaProducer;
 
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 
 public class KafkaOrderEventPublisher
@@ -31,5 +32,8 @@ public class KafkaOrderEventPublisher
         // TODO 4: Send asynchronously
 
         // TODO 5: Handle Kafka acknowledgment
+
+        // completedFuture(null) returns an already successfully completed future.
+        return CompletableFuture.completedFuture(null);
     }
 }
