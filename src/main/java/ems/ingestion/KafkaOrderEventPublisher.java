@@ -1,8 +1,11 @@
 package ems.ingestion;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.kafka.clients.producer.KafkaProducer;
+import org.apache.kafka.clients.producer.ProducerRecord;
 
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 
 public class KafkaOrderEventPublisher
@@ -10,26 +13,55 @@ public class KafkaOrderEventPublisher
 
     private final KafkaProducer<String, String> producer;
     private final ObjectMapper objectMapper;
+    private String topicName;
 
     public KafkaOrderEventPublisher(
             KafkaProducer<String, String> producer,
-            ObjectMapper objectMapper) {
+            ObjectMapper objectMapper,
+            String topicName) {
 
         this.producer = producer;
         this.objectMapper = objectMapper;
+        this.topicName = topicName;
     }
 
     @Override
-    public CompletionStage<Void> publish(OrderEvent event) {
+    public CompletionStage<Void> publish(OrderEvent event) throws JsonProcessingException {
 
-        // TODO 1: Generate partition key
+        // Generate partition key
+        String key = event.clientId() + ":" + event.orderId();
 
-        // TODO 2: Serialize OrderEvent into JSON
+        // Serialize OrderEvent into JSON
+        String payload = objectMapper.writeValueAsString(event);
 
-        // TODO 3: Create ProducerRecord
+        // Create ProducerRecord
+        ProducerRecord<String, String> record =
+                new ProducerRecord<>(topicName, key, payload);
+        // NOTE : WE ARE NOT SPECIFYING ANY PARTITION NUMBER:
+        // Kafka's default partitioning mechanism determines the partition using the key
 
-        // TODO 4: Send asynchronously
 
-        // TODO 5: Handle Kafka acknowledgment
+        CompletableFuture<Void> future = new CompletableFuture<>();
+
+        // Send asynchronously
+        producer.send(record, ((metadata, exception) ->
+        {
+            if(exception!=null)
+            {
+                // complete the future exceptionally
+                future.completeExceptionally(exception);
+            }else{
+                future.complete(null);
+            }
+        }));
+
+        return future;
+
+//
+//
+//        // TODO 5: Handle Kafka acknowledgment
+//
+//        // completedFuture(null) returns an already successfully completed future.
+//        return CompletableFuture.completedFuture(null);
     }
 }
