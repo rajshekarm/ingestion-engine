@@ -46,11 +46,16 @@ public class KafkaOrderEventPublisher
         // Send asynchronously
         producer.send(record, ((metadata, exception) ->
         {
-            if(exception!=null)
-            {
-                // complete the future exceptionally
+            if (exception != null) {
                 future.completeExceptionally(exception);
-            }else{
+            } else {
+                System.out.printf(
+                        "Published: topic=%s, partition=%d, offset=%d%n",
+                        metadata.topic(),
+                        metadata.partition(),
+                        metadata.offset()
+                );
+
                 future.complete(null);
             }
         }));
