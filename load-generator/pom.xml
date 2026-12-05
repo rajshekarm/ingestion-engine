@@ -1,0 +1,27 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>ems</groupId>
+        <artifactId>ems-order-ingestion</artifactId>
+        <version>1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>load-generator</artifactId>
+
+    <packaging>jar</packaging>
+
+    <dependencies>
+
+        <dependency>
+            <groupId>ems</groupId>
+            <artifactId>order-common</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <!-- Add existing Jackson dependency here -->
+
+    </dependencies>
+
+</project>
