@@ -6,7 +6,6 @@ import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.common.serialization.StringSerializer;
 
-import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.Properties;
 
@@ -71,13 +70,13 @@ public class Engine {
                             validator, publisher);
 
 
-            OrderEvent newOrder = new OrderEvent(
+            ems.common.OrderEvent newOrder = new ems.common.OrderEvent(
                     "Perishing",
                     "101",
                     "x49",
-                    OrderEvent.Type.NEW,
+                    ems.common.OrderEvent.Type.NEW,
                     "Apple",
-                    OrderEvent.Side.BUY,
+                    ems.common.OrderEvent.Side.BUY,
                     100,
                     new BigDecimal(100));
             try{

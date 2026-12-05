@@ -1,4 +1,4 @@
-package ems.ingestion;
+package ems.common;
 
 import java.math.BigDecimal;
 

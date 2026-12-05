@@ -26,7 +26,7 @@ public class KafkaOrderEventPublisher
     }
 
     @Override
-    public CompletionStage<Void> publish(OrderEvent event) throws JsonProcessingException {
+    public CompletionStage<Void> publish(ems.common.OrderEvent event) throws JsonProcessingException {
 
         // Generate partition key
         String key = event.clientId() + ":" + event.orderId();

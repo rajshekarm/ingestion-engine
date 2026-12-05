@@ -15,7 +15,7 @@ public class OrderIngestionService{
         this.publisher = publisher;
     }
 
-    public CompletableFuture<String> ingest(OrderEvent event) throws JsonProcessingException {
+    public CompletableFuture<String> ingest(ems.common.OrderEvent event) throws JsonProcessingException {
         Boolean validated = this.validator.validate(event);
         if(!validated)
             return CompletableFuture.completedFuture("Failed to publish because of missing details");
