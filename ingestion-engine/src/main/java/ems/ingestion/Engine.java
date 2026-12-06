@@ -46,15 +46,6 @@ public class Engine {
                 ProducerConfig.MAX_BLOCK_MS_CONFIG,
                 5000
         );
-
-        int count = 0;
-        while(count<1)
-        {
-            System.out.println("Ingesting order number: " + (count));
-            Thread.sleep(2000);
-            count+=1;
-        }
-        System.out.println("hello");
         try (KafkaProducer<String, String> producer =
                      new KafkaProducer<>(producerProperties)) {
 
@@ -70,6 +61,7 @@ public class Engine {
             OrderIngestionService ingestionService =
                     new OrderIngestionService(
                             validator, publisher);
+
             OrderRequestHandler requestHandler =
                     new OrderRequestHandler(
                             ingestionService,
@@ -83,6 +75,15 @@ public class Engine {
 
 //
 //
+//            int count = 0;
+//            while(count<1)
+//            {
+//                System.out.println("Ingesting order number: " + (count));
+//                Thread.sleep(2000);
+//                count+=1;
+//            }
+//            System.out.println("hello");
+
 //            ems.common.OrderEvent newOrder = new ems.common.OrderEvent(
 //                    "Perishing",
 //                    "101",

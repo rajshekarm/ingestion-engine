@@ -48,6 +48,8 @@ public class TcpOrderServer {
                                     + e.getMessage());
                 }
             }
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
 
 
