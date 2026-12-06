@@ -2,6 +2,8 @@ package ems.ingestion;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import ems.ingestion.server.OrderRequestHandler;
+import ems.ingestion.server.TcpOrderServer;
 import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.common.serialization.StringSerializer;
@@ -68,25 +70,36 @@ public class Engine {
             OrderIngestionService ingestionService =
                     new OrderIngestionService(
                             validator, publisher);
+            OrderRequestHandler requestHandler =
+                    new OrderRequestHandler(
+                            ingestionService,
+                            objectMapper
+                    );
 
+            TcpOrderServer tcpOrderServer =
+                    new TcpOrderServer(9000, requestHandler);
 
-            ems.common.OrderEvent newOrder = new ems.common.OrderEvent(
-                    "Perishing",
-                    "101",
-                    "x49",
-                    ems.common.OrderEvent.Type.NEW,
-                    "Apple",
-                    ems.common.OrderEvent.Side.BUY,
-                    100,
-                    new BigDecimal(100));
-            try{
-                ingestionService.ingest(newOrder);
-            }
-             catch (JsonProcessingException e) {
-                throw new RuntimeException(e);
-            } {
-                System.out.println("caught the execption");
-            }
+            tcpOrderServer.start();
+
+//
+//
+//            ems.common.OrderEvent newOrder = new ems.common.OrderEvent(
+//                    "Perishing",
+//                    "101",
+//                    "x49",
+//                    ems.common.OrderEvent.Type.NEW,
+//                    "Apple",
+//                    ems.common.OrderEvent.Side.BUY,
+//                    100,
+//                    new BigDecimal(100));
+//            try{
+//                ingestionService.ingest(newOrder);
+//            }
+//             catch (JsonProcessingException e) {
+//                throw new RuntimeException(e);
+//            } {
+//                System.out.println("caught the execption");
+//            }
 
 
             System.out.println("Order Ingestion completed");

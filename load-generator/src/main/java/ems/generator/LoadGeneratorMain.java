@@ -2,6 +2,7 @@ package ems.generator;
 
 import ems.common.OrderEvent;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.math.BigDecimal;
 
 public class LoadGeneratorMain {
 
@@ -15,12 +16,20 @@ public class LoadGeneratorMain {
                              9000,
                              objectMapper)) {
 
-            // TODO: Create an OrderEvent using your
-            // existing record constructor.
+            OrderEvent event = new OrderEvent(
+                    "Pershing",
+                    "101",
+                    "x49",
+                    OrderEvent.Type.NEW,
+                    "AAPL",
+                    OrderEvent.Side.BUY,
+                    100,
+                    new BigDecimal("100.00")
+            );
 
-            // client.send(event);
+            client.send(event);
 
-            System.out.println("Order sent");
+            System.out.println("Order transmitted");
         }
     }
 }
