@@ -2,6 +2,8 @@ package ems.generator;
 
 import ems.common.OrderEvent;
 import java.math.BigDecimal;
+import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicLong;
 
 public class OrderEventFactory {
@@ -11,6 +13,8 @@ public class OrderEventFactory {
 
     private final AtomicLong requestSequence =
             new AtomicLong(0);
+    private final String generatorId = UUID.randomUUID().toString();
+
 
     private static final String[] CLIENTS = {
             "CLIENT-001",
@@ -28,18 +32,37 @@ public class OrderEventFactory {
 
     public OrderEvent createOrder() {
 
-        // TODO 1: Generate order ID
+        ThreadLocalRandom random = ThreadLocalRandom.current();
 
-        // TODO 2: Generate request ID
+        String orderId = generatorId + "-ORD-"
+                + orderSequence.incrementAndGet();
 
-        // TODO 3: Select client
+        String requestId = generatorId + "-REQ-"
+                + requestSequence.incrementAndGet();
 
-        // TODO 4: Select symbol
+        String clientId = CLIENTS[random.nextInt(CLIENTS.length)];
 
-        // TODO 5: Select BUY or SELL
+        String symbol = SYMBOLS[random.nextInt(SYMBOLS.length)];
 
-        // TODO 6: Generate quantity and price
+        OrderEvent.Side side = random.nextBoolean()
+                ? OrderEvent.Side.BUY
+                : OrderEvent.Side.SELL;
 
-        // TODO 7: Construct and return OrderEvent
+        int quantity = random.nextInt(1, 1001);
+
+        BigDecimal price = BigDecimal.valueOf(
+                random.nextLong(5000, 50001), 2
+        );
+
+        return new OrderEvent(
+                clientId,
+                orderId,
+                requestId,
+                OrderEvent.Type.NEW,
+                symbol,
+                side,
+                quantity,
+                price
+        );
     }
 }

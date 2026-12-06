@@ -10,6 +10,8 @@ public class LoadGeneratorMain {
     public static void main(String[] args) throws Exception {
 
         ObjectMapper objectMapper = new ObjectMapper();
+        OrderEventFactory orderFactory = new OrderEventFactory();
+
 
         try (TcpOrderClient client =
                      new TcpOrderClient(
@@ -17,16 +19,7 @@ public class LoadGeneratorMain {
                              9000,
                              objectMapper)) {
 
-            OrderEvent event = new OrderEvent(
-                    "Pershing",
-                    "101",
-                    "x49",
-                    OrderEvent.Type.NEW,
-                    "AAPL",
-                    OrderEvent.Side.BUY,
-                    100,
-                    new BigDecimal("100.00")
-            );
+            OrderEvent event = orderFactory.createOrder();
 
             long startTime = System.nanoTime();
 
