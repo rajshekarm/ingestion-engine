@@ -1,5 +1,6 @@
 package ems.generator;
 
+import ems.common.OrderAcknowledgment;
 import ems.common.OrderEvent;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
@@ -27,8 +28,24 @@ public class LoadGeneratorMain {
                     new BigDecimal("100.00")
             );
 
+            long startTime = System.nanoTime();
+
             client.send(event);
 
+            OrderAcknowledgment acknowledgment =
+                    client.receiveAcknowledgment();
+
+            long endTime = System.nanoTime();
+
+            double latencyMs =
+                    (endTime - startTime) / 1_000_000.0;
+
+            System.out.println("Acknowledgment: " + acknowledgment);
+
+            System.out.printf(
+                    "Round-trip latency: %.3f ms%n",
+                    latencyMs
+            );
             System.out.println("Order transmitted");
         }
     }
