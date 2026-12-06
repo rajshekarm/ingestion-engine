@@ -2,6 +2,8 @@ package ems.ingestion;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import ems.ingestion.server.OrderRequestHandler;
+import ems.ingestion.server.TcpOrderServer;
 import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.common.serialization.StringSerializer;
@@ -44,15 +46,6 @@ public class Engine {
                 ProducerConfig.MAX_BLOCK_MS_CONFIG,
                 5000
         );
-
-        int count = 0;
-        while(count<1)
-        {
-            System.out.println("Ingesting order number: " + (count));
-            Thread.sleep(2000);
-            count+=1;
-        }
-        System.out.println("hello");
         try (KafkaProducer<String, String> producer =
                      new KafkaProducer<>(producerProperties)) {
 
@@ -69,24 +62,45 @@ public class Engine {
                     new OrderIngestionService(
                             validator, publisher);
 
+            OrderRequestHandler requestHandler =
+                    new OrderRequestHandler(
+                            ingestionService,
+                            objectMapper
+                    );
 
-            ems.common.OrderEvent newOrder = new ems.common.OrderEvent(
-                    "Perishing",
-                    "101",
-                    "x49",
-                    ems.common.OrderEvent.Type.NEW,
-                    "Apple",
-                    ems.common.OrderEvent.Side.BUY,
-                    100,
-                    new BigDecimal(100));
-            try{
-                ingestionService.ingest(newOrder);
-            }
-             catch (JsonProcessingException e) {
-                throw new RuntimeException(e);
-            } {
-                System.out.println("caught the execption");
-            }
+            TcpOrderServer tcpOrderServer =
+                    new TcpOrderServer(9000, requestHandler);
+
+            tcpOrderServer.start();
+
+//
+//
+//            int count = 0;
+//            while(count<1)
+//            {
+//                System.out.println("Ingesting order number: " + (count));
+//                Thread.sleep(2000);
+//                count+=1;
+//            }
+//            System.out.println("hello");
+
+//            ems.common.OrderEvent newOrder = new ems.common.OrderEvent(
+//                    "Perishing",
+//                    "101",
+//                    "x49",
+//                    ems.common.OrderEvent.Type.NEW,
+//                    "Apple",
+//                    ems.common.OrderEvent.Side.BUY,
+//                    100,
+//                    new BigDecimal(100));
+//            try{
+//                ingestionService.ingest(newOrder);
+//            }
+//             catch (JsonProcessingException e) {
+//                throw new RuntimeException(e);
+//            } {
+//                System.out.println("caught the execption");
+//            }
 
 
             System.out.println("Order Ingestion completed");
