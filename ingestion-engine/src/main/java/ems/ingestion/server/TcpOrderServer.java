@@ -1,8 +1,14 @@
 package ems.ingestion.server;
 
-public class TcpOrderServer {
+import java.io.IOException;
+import java.net.ServerSocket;
+import java.net.Socket;
+
+
 //Listens on port 9000, accepts TCP connections and
 // manages client sockets.
+public class TcpOrderServer {
+
     private final int port;
     private final OrderRequestHandler requestHandler;
     public TcpOrderServer(
@@ -23,11 +29,28 @@ public class TcpOrderServer {
                     "Server listening on port " + port);
 
 
-            // TODO: Listen for incoming connections
+            //Listen for incoming connections
+            while (true) {
+                // Accept a client connection
+                try (Socket clientSocket =
+                             serverSocket.accept()) {
 
-        // TODO: Accept a client connection
+                    System.out.println(
+                            "Client connected: "
+                                    + clientSocket.getRemoteSocketAddress());
 
-        // TODO: Delegate to OrderRequestHandler
+                    //Delegate to OrderRequestHandler
+                    requestHandler.handle(clientSocket);
+
+                } catch (IOException e) {
+                    System.err.println(
+                            "Client communication failed: "
+                                    + e.getMessage());
+                }
+            }
+        }
+
+
     }
 
 
