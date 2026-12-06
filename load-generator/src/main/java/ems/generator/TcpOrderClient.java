@@ -1,11 +1,10 @@
 package ems.generator;
 
+import ems.common.OrderAcknowledgment;
 import ems.common.OrderEvent;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import java.io.BufferedWriter;
-import java.io.OutputStreamWriter;
-import java.io.IOException;
+import java.io.*;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 
@@ -14,6 +13,7 @@ public class TcpOrderClient implements AutoCloseable {
     private final Socket socket;
     private final BufferedWriter writer;
     private final ObjectMapper objectMapper;
+    private final BufferedReader reader;
 
     public TcpOrderClient(
             String host,
@@ -29,6 +29,15 @@ public class TcpOrderClient implements AutoCloseable {
                         StandardCharsets.UTF_8
                 )
         );
+        this.reader = new BufferedReader(
+                new InputStreamReader(
+                        socket.getInputStream(),
+                        StandardCharsets.UTF_8
+                )
+        );
+
+        socket.setSoTimeout(5000);
+        //The socket timeout prevents the client from waiting indefinitely for a response.
     }
 
     public void send(OrderEvent event) throws IOException {
@@ -38,6 +47,22 @@ public class TcpOrderClient implements AutoCloseable {
         writer.write(json);
         writer.newLine();
         writer.flush();
+    }
+    public OrderAcknowledgment receiveAcknowledgment()
+            throws IOException {
+
+        String response = reader.readLine();
+
+        if (response == null) {
+            throw new EOFException(
+                    "Connection closed before acknowledgment"
+            );
+        }
+
+        return objectMapper.readValue(
+                response,
+                OrderAcknowledgment.class
+        );
     }
 
     @Override

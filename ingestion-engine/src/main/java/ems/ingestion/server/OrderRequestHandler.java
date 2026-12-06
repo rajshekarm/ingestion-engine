@@ -1,12 +1,11 @@
 package ems.ingestion.server;
 
+import ems.common.OrderAcknowledgment;
 import ems.common.OrderEvent;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import ems.ingestion.OrderIngestionService;
 
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.io.IOException;
+import java.io.*;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 
@@ -16,6 +15,20 @@ public class OrderRequestHandler {
 
     private final OrderIngestionService ingestionService;
     private final ObjectMapper objectMapper;
+
+    private void sendAcknowledgment(
+            BufferedWriter writer,
+            OrderAcknowledgment acknowledgment)
+            throws IOException {
+
+        String json = objectMapper.writeValueAsString(
+                acknowledgment
+        );
+
+        writer.write(json);
+        writer.newLine();
+        writer.flush();
+    }
 
     public OrderRequestHandler(
             OrderIngestionService ingestionService,
@@ -34,29 +47,48 @@ public class OrderRequestHandler {
                 )
         );
 
+        BufferedWriter writer = new BufferedWriter(
+                new OutputStreamWriter(
+                        socket.getOutputStream(),
+                        StandardCharsets.UTF_8
+                )
+        );
+
         String message;
 
         while ((message = reader.readLine()) != null) {
-
-            System.out.println("Received: " + message);
 
             OrderEvent event = objectMapper.readValue(
                     message,
                     OrderEvent.class
             );
 
-            ingestionService.ingest(event)
-                    .whenComplete((result, exception) -> {
+            OrderAcknowledgment acknowledgment;
 
-                        if (exception != null) {
-                            System.err.println(
-                                    "Ingestion failed: "
-                                            + exception.getMessage());
-                        } else {
-                            System.out.println(
-                                    "Ingestion successful");
-                        }
-                    });
+            try {
+
+                ingestionService.ingest(event)
+                        .toCompletableFuture()
+                        .join();
+
+                acknowledgment = new OrderAcknowledgment(
+                        event.requestId(),
+                        event.orderId(),
+                        OrderAcknowledgment.Status.ACCEPTED,
+                        "Published to Kafka"
+                );
+
+            } catch (Exception e) {
+
+                acknowledgment = new OrderAcknowledgment(
+                        event.requestId(),
+                        event.orderId(),
+                        OrderAcknowledgment.Status.UNKNOWN,
+                        "Ingestion could not be confirmed"
+                );
+            }
+
+            sendAcknowledgment(writer, acknowledgment);
         }
     }
 }
