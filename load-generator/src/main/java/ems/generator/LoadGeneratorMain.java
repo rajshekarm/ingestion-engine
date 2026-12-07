@@ -25,7 +25,7 @@ public class LoadGeneratorMain {
                             orderFactory
                     );
 
-            generator.generate(100);
+            generator.generate(1000);
 
         }
     }

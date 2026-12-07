@@ -28,7 +28,7 @@ public class OrderLoadGenerator {
         int rejected = 0;
         int unknown = 0;
 
-        int totalLatency = 0;
+        long totalLatency = 0L;
 
         long startTime = System.nanoTime();
 
@@ -62,7 +62,7 @@ public class OrderLoadGenerator {
             // Calculate throughput
             double throughput = accepted/durationSeconds;
 
-            double averageLatencyMs = totalLatency/(double)numberOfOrders/1_000_000;
+            double averageLatencyMs = totalLatency/(double)numberOfOrders/1_000_000.0;
 
             System.out.println("===== Load Test Results =====");
             System.out.println("Total requests: " + numberOfOrders);
