@@ -24,59 +24,34 @@ public class OrderLoadGenerator {
             throw new IllegalArgumentException(
                     "Number of orders must be positive");
         }
-        int accepted = 0;
-        int rejected = 0;
-        int unknown = 0;
-
-        long totalLatency = 0L;
-
-        long startTime = System.nanoTime();
-
+        LoadTestMetrics metrics = new LoadTestMetrics();
+        metrics.start();
         //create orders:
-        for(int i=0;i<numberOfOrders;i++) {
-            OrderEvent event = orderFactory.createOrder();
-            long requestStart = System.nanoTime();
+        try {
+            for (int i = 0; i < numberOfOrders; i++) {
+                OrderEvent event = orderFactory.createOrder();
+                long requestStart = System.nanoTime();
 
-            // send order
-            client.send(event);
+                // send order
+                client.send(event);
 
-            //  Receive acknowledgments
-            OrderAcknowledgment ack = client.receiveAcknowledgment();
+                //  Receive acknowledgments
+                OrderAcknowledgment ack = client.receiveAcknowledgment();
 
-            //Record processing time
-            long latency = System.nanoTime() - requestStart;
-            totalLatency += latency;
+                //Record processing time
+                long latency = System.nanoTime() - requestStart;
 
-            if (!event.requestId().equals(ack.requestId()))
-                throw new IOException("Acknowledgement mismatch");
+                if (!event.requestId().equals(ack.requestId()))
+                    throw new IOException("Acknowledgement mismatch");
 
-            switch (ack.status()) {
-                case ACCEPTED -> accepted++;
-                case REJECTED -> rejected++;
-                case UNKNOWN -> unknown++;
+                metrics.recordLatency(latency);
+
+                metrics.recordAcknowledgment(ack.status());
             }
+        } finally {
+            metrics.stop();
+            metrics.printReport();
         }
-            long elapsed = System.nanoTime() - startTime;
-            double durationSeconds = elapsed/1_000_000_000.0;
 
-            // Calculate throughput
-            double throughput = accepted/durationSeconds;
-
-            double averageLatencyMs = totalLatency/(double)numberOfOrders/1_000_000.0;
-
-            System.out.println("===== Load Test Results =====");
-            System.out.println("Total requests: " + numberOfOrders);
-            System.out.println("Accepted: " + accepted);
-            System.out.println("Rejected: " + rejected);
-            System.out.println("Unknown: " + unknown);
-
-            System.out.printf("Duration: %.3f seconds%n",
-                    durationSeconds);
-
-            System.out.printf("Throughput: %.2f msgs/sec%n",
-                    throughput);
-
-            System.out.printf("Average latency: %.3f ms%n",
-                    averageLatencyMs);
         }
     }
