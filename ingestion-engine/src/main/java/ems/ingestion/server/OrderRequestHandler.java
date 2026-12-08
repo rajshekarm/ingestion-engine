@@ -15,6 +15,8 @@ public class OrderRequestHandler {
 
     private final OrderIngestionService ingestionService;
     private final ObjectMapper objectMapper;
+    private static final int MAX_IN_FLIGHT = 256;
+
 
     private void sendAcknowledgment(
             BufferedWriter writer,
@@ -38,7 +40,7 @@ public class OrderRequestHandler {
         this.objectMapper = objectMapper;
     }
 
-    public void handle(Socket socket) throws IOException {
+    public void handle(Socket socket) throws IOException, InterruptedException {
 
         BufferedReader reader = new BufferedReader(
                 new InputStreamReader(
@@ -54,6 +56,22 @@ public class OrderRequestHandler {
                 )
         );
 
+        AcknowledgmentWriter ackWriter =
+                new AcknowledgmentWriter(
+                        socket,
+                        objectMapper,
+                        MAX_IN_FLIGHT
+                );
+
+        Thread writerThread = new Thread(
+                ackWriter,
+                "ack-writer"
+        );
+
+        writerThread.start();
+
+        try{
+
         String message;
 
         while ((message = reader.readLine()) != null) {
@@ -68,27 +86,63 @@ public class OrderRequestHandler {
             try {
 
                 ingestionService.ingest(event)
-                        .toCompletableFuture()
-                        .join();
+                        .whenComplete((result, exception) -> {
 
-                acknowledgment = new OrderAcknowledgment(
+                            OrderAcknowledgment ack =
+                                    createAcknowledgment(
+                                            event,
+                                            exception
+                                    );
+
+                            ackWriter.enqueue(ack);
+                        });
+
+            } catch (RuntimeException e) {
+
+                ackWriter.enqueue(
+                        createAcknowledgment(event, e)
+                );
+            }
+        }
+
+        ackWriter.awaitDrained();
+
+    } catch (InterruptedException e) {
+
+        Thread.currentThread().interrupt();
+
+    } finally {
+
+        ackWriter.stop();
+        writerThread.interrupt();
+
+        try {
+            writerThread.join();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+}
+
+        private OrderAcknowledgment createAcknowledgment(
+                OrderEvent event,
+                Throwable exception) {
+
+            if (exception == null) {
+
+                return new OrderAcknowledgment(
                         event.requestId(),
                         event.orderId(),
                         OrderAcknowledgment.Status.ACCEPTED,
                         "Published to Kafka"
                 );
-
-            } catch (Exception e) {
-
-                acknowledgment = new OrderAcknowledgment(
-                        event.requestId(),
-                        event.orderId(),
-                        OrderAcknowledgment.Status.UNKNOWN,
-                        "Ingestion could not be confirmed"
-                );
             }
 
-            sendAcknowledgment(writer, acknowledgment);
+            return new OrderAcknowledgment(
+                    event.requestId(),
+                    event.orderId(),
+                    OrderAcknowledgment.Status.UNKNOWN,
+                    "Ingestion could not be confirmed"
+            );
         }
-    }
 }
