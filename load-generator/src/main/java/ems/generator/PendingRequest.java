@@ -1,4 +1,7 @@
 package ems.generator;
 
-public class PendingRequest {
+public record PendingRequest(
+        String orderId,
+        long startTimeNanos
+) {
 }
