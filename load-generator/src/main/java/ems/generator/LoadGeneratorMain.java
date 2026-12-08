@@ -19,11 +19,20 @@ public class LoadGeneratorMain {
                              9000,
                              objectMapper)) {
 
-            OrderLoadGenerator generator =
-                    new OrderLoadGenerator(
+//            OrderLoadGenerator generator =
+//                    new OrderLoadGenerator(
+//                            client,
+//                            orderFactory
+//                    );
+
+            AsyncOrderLoadGenerator generator =
+                    new AsyncOrderLoadGenerator(
                             client,
-                            orderFactory
+                            orderFactory,
+                            32
                     );
+
+            generator.generate(1000);
 
             generator.generate(1000);
 
